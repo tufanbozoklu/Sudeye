@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sude’ye</title>
+  <style>
+    :root{
+      --bg:#07070a;
+      --bg2:#0b0b12;
+      --txt: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+      --gold2:#ffd37a;
+      --shadow: 0 22px 60px rgba(0,0,0,.55);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--txt);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(1200px 700px at 70% 20%, rgba(216,178,90,.12), transparent 55%),
+        radial-gradient(1000px 600px at 20% 70%, rgba(255,77,132,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* ✅ EKLENDİ: Şiirin satır başı harfi rengi */
+    .first-letter{
+      color: #ff3b3b;
+      font-weight: 900;
+    }
+
+    .bg{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.18;
+      z-index:0;
+    }
+    .bg i{
+      position:absolute;
+      width:14px; height:14px;
+      transform: rotate(45deg);
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 3px;
+      animation: floatUp linear infinite;
+    }
+    .bg i:before, .bg i:after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background: inherit;
+      border: inherit;
+      border-radius: 50%;
+    }
+    .bg i:before{ left:-7px; top:0; }
+    .bg i:after{ top:-7px; left:0; }
+    @keyframes floatUp{
+      from{ transform: translateY(110vh) rotate(45deg); opacity:0; }
+      15%{ opacity:.9; }
+      to{ transform: translateY(-25vh) rotate(45deg); opacity:0; }
+    }
+
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding: 18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .env-wrap{
+      width:min(520px, 92vw);
+      height: 340px;
+      position:relative;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      cursor:pointer;
+      transition: opacity 520ms ease, transform 520ms ease;
+      transform-origin: center;
+    }
+    .env-wrap.vanish{
+      opacity:0;
+      transform: scale(.92) translateY(18px);
+      pointer-events:none;
+    }
+
+    .env{
+      width:100%;
+      height:100%;
+      position:absolute;
+      inset:0;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+        #0a0a0f;
+      border:1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      transform: translateZ(0);
+    }
+    .flap-top{
+      position:absolute; left:0; right:0; top:0;
+      height: 62%;
+      background: #0a0a0f;
+      clip-path: polygon(0 0, 100% 0, 50% 68%);
+      border-bottom:1px solid rgba(255,255,255,.10);
+      transform-origin: top center;
+      transition: transform 900ms cubic-bezier(.2,.85,.2,1);
+      box-shadow: inset 0 -18px 40px rgba(0,0,0,.55);
+      pointer-events:none;
+    }
+    .flap-left{
+      position:absolute; left:0; bottom:0;
+      width:55%; height:70%;
+      background:#0a0a0f;
+      clip-path: polygon(0 0, 100% 52%, 0 100%);
+      opacity:.95;
+      border-right:1px solid rgba(255,255,255,.08);
+      pointer-events:none;
+    }
+    .flap-right{
+      position:absolute; right:0; bottom:0;
+      width:55%; height:70%;
+      background:#0a0a0f;
+      clip-path: polygon(100% 0, 100% 100%, 0 52%);
+      opacity:.95;
+      border-left:1px solid rgba(255,255,255,.08);
+      pointer-events:none;
+    }
+    .flap-bottom{
+      position:absolute; left:0; right:0; bottom:0;
+      height: 54%;
+      background: #09090e;
+      clip-path: polygon(0 100%, 50% 30%, 100% 100%);
+      opacity:.96;
+      box-shadow: inset 0 18px 40px rgba(0,0,0,.55);
+      border-top:1px solid rgba(255,255,255,.08);
+      pointer-events:none;
+    }
+
+    .label{
+      position:absolute;
+      left:50%;
+      top:44%;
+      transform: translate(-50%, -50%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      z-index:4;
+      text-align:center;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(216,178,90,.24);
+      backdrop-filter: blur(6px);
+      pointer-events:none;
+    }
+    .label .to{
+      font-weight:800;
+      letter-spacing:.6px;
+      color: var(--gold2);
+      text-shadow: 0 0 14px rgba(216,178,90,.22);
+      font-size: 22px;
+    }
+    .label .hint{
+      font-size: 13px;
+      color: var(--muted);
+      opacity:.9;
+    }
+
+    .seal{
+      position:absolute;
+      left:50%;
+      top: 62%;
+      transform: translate(-50%,-50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.10), transparent 40%),
+        radial-gradient(circle at 70% 75%, rgba(0,0,0,.35), transparent 50%),
+        rgba(216,178,90,.16);
+      border:1px solid rgba(216,178,90,.35);
+      box-shadow: 0 10px 28px rgba(0,0,0,.55);
+      display:grid;
+      place-items:center;
+      z-index:5;
+      pointer-events:none;
+    }
+    .seal span{ font-weight:900; color: var(--gold2); opacity:.95; }
+
+    .open .flap-top{ transform: rotateX(170deg); }
+    .open .label .hint{ opacity:0; height:0; overflow:hidden; }
+
+    .card{
+      width:min(860px, 94vw);
+      border-radius: 22px;
+      background: rgba(18,18,26,.78);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 28px 90px rgba(0,0,0,.62);
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(12px);
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform: translate(-50%, -50%) translateY(10px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity 520ms ease, transform 520ms ease;
+    }
+    .card.show{
+      opacity:1;
+      transform: translate(-50%, -50%) translateY(0px);
+      pointer-events:auto;
+    }
+    .card-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      margin-bottom: 12px;
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight: 850;
+      letter-spacing:.2px;
+    }
+    .mini-heart{
+      width:12px; height:12px;
+      transform: rotate(45deg);
+      background: rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 3px;
+      position:relative;
+    }
+    .mini-heart:before, .mini-heart:after{
+      content:"";
+      position:absolute;
+      width:12px; height:12px;
+      background: inherit;
+      border: inherit;
+      border-radius:50%;
+    }
+    .mini-heart:before{ left:-6px; top:0; }
+    .mini-heart:after{ top:-6px; left:0; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items:start;
+    }
+    .poem{
+      line-height: 1.95;
+      font-size: 17px;
+      white-space: pre-wrap;
+      min-height: 220px;
+    }
+    .caret{
+      display:inline-block;
+      width: 10px;
+      border-right: 2px solid rgba(255,255,255,.75);
+      transform: translateY(2px);
+      animation: blink 900ms infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink{ 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+    .actions{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:flex-end;
+      position:sticky;
+      top: 14px;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid rgba(216,178,90,.32);
+      background: rgba(216,178,90,.10);
+      color: var(--gold2);
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      box-shadow: 0 12px 34px rgba(0,0,0,.35);
+      transition: transform 160ms ease, opacity 220ms ease;
+      white-space:nowrap;
+      opacity:0;
+      transform: translateY(6px);
+      pointer-events:none;
+    }
+    .btn.show{
+      opacity:1;
+      transform: translateY(0px);
+      pointer-events:auto;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding: 18px;
+      background: rgba(0,0,0,.55);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity 220ms ease;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+    .overlay.show{ opacity:1; pointer-events:auto; }
+    .overlay-card{
+      width: min(760px, 94vw);
+      border-radius: 20px;
+      padding: 18px 16px;
+      background: rgba(14,14,20,.92);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 28px 90px rgba(0,0,0,.65);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .overlay-card h1{
+      margin: 8px 0 6px;
+      font-size: clamp(28px, 5.2vw, 54px);
+    }
+    .overlay-card p{ margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .close{
+      margin-top: 6px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: var(--txt);
+      font-weight: 750;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+    }
+
+    .rain{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index: 60;
+      overflow:hidden;
+    }
+    .rain .h{
+      position:absolute;
+      width: var(--sz);
+      height: var(--sz);
+      opacity: 0;
+      will-change: transform, opacity;
+      filter:
+        drop-shadow(0 10px 18px rgba(0,0,0,.25))
+        drop-shadow(0 0 12px rgba(255,92,170,.26));
+      animation: fall var(--dur) linear forwards;
+    }
+    .rain .h svg{ width:100%; height:100%; display:block; }
+    @keyframes fall{
+      0%{
+        opacity:0;
+        transform: translate3d(var(--x0), -14vh, 0) rotate(var(--rot)) scale(var(--s));
+      }
+      10%{ opacity: 1; }
+      100%{
+        opacity:0;
+        transform: translate3d(var(--x1), 112vh, 0) rotate(calc(var(--rot) + 120deg)) scale(var(--s));
+      }
+    }
+
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: 1fr; }
+      .actions{ position:static; flex-direction:row; justify-content:flex-end; }
+      .poem{ min-height: 250px; font-size:16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" id="bg"></div>
+  <div class="rain" id="rain"></div>
+
+  <main class="wrap">
+    <div class="env-wrap" id="envWrap" role="button" tabindex="0" aria-label="Zarfı aç">
+      <div class="env" id="env">
+        <div class="flap-top"></div>
+        <div class="flap-left"></div>
+        <div class="flap-right"></div>
+        <div class="flap-bottom"></div>
+
+        <div class="label">
+          <div class="to">Sude’ye</div>
+          <div class="hint">Dokun / tıkla ✨</div>
+        </div>
+
+        <div class="seal"><span>♥</span></div>
+      </div>
+    </div>
+
+    <section class="card" id="card" aria-label="Mektup">
+      <div class="card-top">
+        <div class="title">
+          <span class="mini-heart"></span>
+          <span>Sude'ye</span>
+        </div>
+        <div style="color:var(--muted);font-size:12.5px">🖤</div>
+      </div>
+
+      <div class="grid">
+        <div class="poem"><span id="typed"></span><span class="caret" id="caret"></span></div>
+        <div class="actions">
+          <button class="btn" id="btn">Son bir şey</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="overlay-card">
+      <div style="display:flex;gap:10px;justify-content:center;align-items:center;opacity:.95">
+        <span class="mini-heart"></span><span class="mini-heart"></span><span class="mini-heart"></span>
+      </div>
+      <h1>Sen çok güzelsin.</h1>
+      <p>🖤</p>
+      <button class="close" id="close">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r=document) => r.querySelector(s);
+
+    const bg = $("#bg");
+    const rain = $("#rain");
+
+    const envWrap = $("#envWrap");
+    const env = $("#env");
+    const card = $("#card");
+
+    const typed = $("#typed");
+    const caret = $("#caret");
+    const btn = $("#btn");
+
+    const overlay = $("#overlay");
+    const closeBtn = $("#close");
+
+    const lines = [
+      "Sen çıktın karşıma, içimde yeniden umutlar                   yeşerdi.",
+"Umut ediyorum ki bu satırlar, sana olan hislerimi anlatmaya yeter.",
+"Değer verdiğim tek şey kelimeler değil; kalbimin tamamı.",
+"Eğer kabul edersen, bu sadece bir başlangıç olsun... 🤍  "  ,
+   ];
+
+    let opened = false;
+    let rainTimer = null;
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    (function(){
+      const count = 20;
+      for(let i=0;i<count;i++){
+        const h = document.createElement("i");
+        h.style.left = (Math.random()*100) + "vw";
+        h.style.animationDelay = (-(Math.random()*8)) + "s";
+        h.style.animationDuration = (10 + Math.random()*12) + "s";
+        const size = 10 + Math.random()*16;
+        h.style.width = size + "px";
+        h.style.height = size + "px";
+        bg.appendChild(h);
+      }
+    })();
+
+    async function typewrite(){
+      /* ✅ DEĞİŞTİ: Artık HTML basıyoruz (ilk harfi span ile) */
+      typed.innerHTML = "";
+      caret.style.display = "inline-block";
+      btn.classList.remove("show");
+
+      for(let i=0;i<lines.length;i++){
+        const line = lines[i];
+        for(let j=0;j<line.length;j++){
+          const ch = line[j];
+
+          if (j === 0) {
+            typed.innerHTML += `<span class="first-letter">${ch}</span>`;
+          } else {
+            typed.innerHTML += ch;
+          }
+
+          const base = (ch === " " ? 38 : 62) + (/[.,;:!?]/.test(ch) ? 150 : 0);
+          await sleep(base + Math.random()*35);
+        }
+        if(i !== lines.length-1){
+          typed.innerHTML += "\n";
+          await sleep(520);
+        }
+      }
+
+      caret.style.display = "none";
+      await sleep(250);
+      btn.classList.add("show");
+    }
+
+    async function openEnvelope(){
+      if(opened) return;
+      opened = true;
+
+      env.classList.add("open");
+      await sleep(900);
+
+      envWrap.classList.add("vanish");
+      await sleep(420);
+
+      card.classList.add("show");
+      await sleep(220);
+
+      typewrite();
+    }
+
+    envWrap.addEventListener("click", openEnvelope, {passive:true});
+    envWrap.addEventListener("touchstart", openEnvelope, {passive:true});
+    envWrap.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" || e.key === " ") openEnvelope();
+    });
+
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "h";
+
+      const startX = Math.random()*100;
+      const drift = (Math.random()*18 - 9);
+      const size = 12 + Math.random()*22;
+      const dur = 4500 + Math.random()*3500;
+      const rot = (Math.random()*80 - 40) + "deg";
+      const scale = (0.85 + Math.random()*1.25).toFixed(2);
+
+      el.style.left = startX + "vw";
+      el.style.setProperty("--sz", size + "px");
+      el.style.setProperty("--dur", dur + "ms");
+      el.style.setProperty("--rot", rot);
+      el.style.setProperty("--s", scale);
+      el.style.setProperty("--x0", (Math.random()*2 - 1) + "vw");
+      el.style.setProperty("--x1", drift + "vw");
+
+      const gid = "g" + Math.random().toString(16).slice(2);
+      const hid = "h" + Math.random().toString(16).slice(2);
+
+      el.innerHTML = `
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gid}" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="rgba(255,165,220,0.98)"/>
+              <stop offset="0.55" stop-color="rgba(255,92,170,0.92)"/>
+              <stop offset="1" stop-color="rgba(200,40,120,0.92)"/>
+            </linearGradient>
+            <radialGradient id="${hid}" cx="0.35" cy="0.25" r="0.78">
+              <stop offset="0" stop-color="rgba(255,255,255,0.90)"/>
+              <stop offset="0.35" stop-color="rgba(255,255,255,0.22)"/>
+              <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+            </radialGradient>
+          </defs>
+          <path d="M32 56S10 43 6.6 27.8C4.6 18.9 9.2 11.8 17.1 10.1C22.3 9 27.1 11.1 30 14.8C32.9 11.1 37.7 9 42.9 10.1C50.8 11.8 55.4 18.9 53.4 27.8C50 43 32 56 32 56Z" fill="url(#${gid})"/>
+          <path d="M21 18c4-4 10-3 12 1c-6 0-10 3-12 7c-2-3-2-6 0-8Z" fill="url(#${hid})" opacity="0.95"/>
+          <path d="M32 56S10 43 6.6 27.8C4.6 18.9 9.2 11.8 17.1 10.1C22.3 9 27.1 11.1 30 14.8C32.9 11.1 37.7 9 42.9 10.1C50.8 11.8 55.4 18.9 53.4 27.8C50 43 32 56 32 56Z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+        </svg>
+      `;
+
+      rain.appendChild(el);
+      setTimeout(() => el.remove(), dur + 180);
+    }
+
+    function startRain(){
+      if(rainTimer) return;
+      for(let i=0;i<3;i++) spawnHeart();
+      rainTimer = setInterval(() => {
+        spawnHeart();
+        if(Math.random() < 0.25) spawnHeart();
+      }, 380);
+    }
+
+    function stopRain(){
+      if(!rainTimer) return;
+      clearInterval(rainTimer);
+      rainTimer = null;
+    }
+
+    btn.addEventListener("click", () => {
+      if(!btn.classList.contains("show")) return;
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+      startRain();
+    });
+
+    const closeOverlay = () => {
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+      stopRain();
+    };
+
+    closeBtn.addEventListener("click", closeOverlay);
+    overlay.addEventListener("click", (e) => { if(e.target === overlay) closeOverlay(); });
+    window.addEventListener("keydown", (e) => { if(e.key === "Escape") closeOverlay(); });
+  </script>
+</body>
+    </html>
